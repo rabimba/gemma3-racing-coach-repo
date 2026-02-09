@@ -18,16 +18,18 @@ class ParsedCoachOutput:
 
 def parse_coach_output(text: str) -> Optional[ParsedCoachOutput]:
     """Extract action/reason using strict tags. Returns None if invalid."""
-    am = ACTION_RE.search(text)
-    rm = REASON_RE.search(text)
-    if not am or not rm:
+    actions = [m.group(1).strip() for m in ACTION_RE.finditer(text)]
+    reasons = [m.group(1).strip() for m in REASON_RE.finditer(text)]
+    if not actions or not reasons:
         return None
-    action = am.group(1).strip()
-    reason = rm.group(1).strip()
-    if action not in ACTION_VOCAB:
+
+    action = next((a for a in reversed(actions) if a in ACTION_VOCAB), None)
+    if action is None:
         return None
-    if len(reason) < 3:
+    reason = next((r for r in reversed(reasons) if len(r) >= 3), None)
+    if reason is None:
         return None
+
     return ParsedCoachOutput(action=action, reason=reason)
 
 

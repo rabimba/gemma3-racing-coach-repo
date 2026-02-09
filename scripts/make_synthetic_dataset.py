@@ -3,16 +3,26 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 import os
 import random
+import sys
 from typing import Dict, List, Tuple
 
 import matplotlib.pyplot as plt
 import numpy as np
 from tqdm import tqdm
 
-from racing_coach.constants import ACTION_VOCAB, PHASES
+
+def _add_repo_src_to_path() -> None:
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src_dir = os.path.join(repo_root, "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+
+
+_add_repo_src_to_path()
+
+from racing_coach.constants import PHASES
 from racing_coach.telemetry import build_window
 from racing_coach.teacher import teacher_from_tokens
 from racing_coach.utils import ensure_dir, set_seed

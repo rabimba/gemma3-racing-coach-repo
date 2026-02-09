@@ -3,10 +3,24 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import random
+import sys
 
-from racing_coach.dataset import load_jsonl_samples
-from racing_coach.inference import generate_coach_response, guarded_coach_action, load_finetuned
+
+def _add_repo_src_to_path() -> None:
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src_dir = os.path.join(repo_root, "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+
+
+def _dependency_error(module_name: str) -> str:
+    return (
+        f"Missing dependency '{module_name}'.\n"
+        "Install project dependencies first:\n"
+        "  python3 -m pip install -r requirements.txt"
+    )
 
 
 def main():
@@ -15,6 +29,13 @@ def main():
     ap.add_argument("--dataset", type=str, required=True)
     ap.add_argument("--index", type=int, default=None, help="Sample index; if omitted chooses random.")
     args = ap.parse_args()
+
+    _add_repo_src_to_path()
+    try:
+        from racing_coach.dataset import load_jsonl_samples
+        from racing_coach.inference import generate_coach_response, guarded_coach_action, load_finetuned
+    except ModuleNotFoundError as e:
+        raise SystemExit(_dependency_error(e.name or "unknown")) from e
 
     rows = load_jsonl_samples(args.dataset)
     idx = args.index if args.index is not None else random.randrange(0, len(rows))

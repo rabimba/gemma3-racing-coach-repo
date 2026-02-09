@@ -10,9 +10,8 @@ from transformers import AutoModelForCausalLM, AutoProcessor, BitsAndBytesConfig
 
 from .constants import ACTION_VOCAB, SCHEMA_TOKENS
 from .dataset import extract_first_image_path, load_image
-from .safety import apply_guardrails, parse_coach_output
+from .safety import apply_guardrails
 from .teacher import teacher_from_tokens
-from .utils import pretty
 
 
 @dataclass
@@ -100,7 +99,9 @@ def generate_coach_response(
         eos_token_id=getattr(getattr(processor, "tokenizer", processor), "eos_token_id", None),
     )
     tok = getattr(processor, "tokenizer", processor)
-    text = tok.decode(gen[0], skip_special_tokens=False)
+    prompt_len = int(inputs["input_ids"].shape[-1])
+    generated_ids = gen[0][prompt_len:]
+    text = tok.decode(generated_ids, skip_special_tokens=False)
     return text
 
 

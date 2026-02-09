@@ -3,9 +3,23 @@ from __future__ import annotations
 
 import argparse
 import os
+import sys
 import yaml
 
-from racing_coach.training import TrainConfig, build_and_train
+
+def _add_repo_src_to_path() -> None:
+    repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    src_dir = os.path.join(repo_root, "src")
+    if src_dir not in sys.path:
+        sys.path.insert(0, src_dir)
+
+
+def _dependency_error(module_name: str) -> str:
+    return (
+        f"Missing dependency '{module_name}'.\n"
+        "Install project dependencies first:\n"
+        "  python3 -m pip install -r requirements.txt"
+    )
 
 
 def main():
@@ -14,6 +28,12 @@ def main():
     ap.add_argument("--output", type=str, required=True, help="Output directory for adapter")
     ap.add_argument("--config", type=str, default=os.path.join(os.path.dirname(__file__), "configs/train_qlora.yaml"))
     args = ap.parse_args()
+
+    _add_repo_src_to_path()
+    try:
+        from racing_coach.training import TrainConfig, build_and_train
+    except ModuleNotFoundError as e:
+        raise SystemExit(_dependency_error(e.name or "unknown")) from e
 
     with open(args.config, "r", encoding="utf-8") as f:
         cfg = yaml.safe_load(f)
