@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.swp
+.venv/
+.env
+.DS_Store
+outputs/
+data/
+wandb/
+*.zip
